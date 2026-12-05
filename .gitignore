@@ -1,0 +1,13 @@
+/target/
+/dist/
+/runtime/.venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+.DS_Store
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+/examples/catalog-migration/workspace/migrated_catalog/

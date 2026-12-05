@@ -1,0 +1,11 @@
+[project]
+name = "langgraph-builder-runtime"
+version = "0.1.0"
+description = "Local runtime for editable LangGraph workflows"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "langgraph>=1,<2",
+    "langgraph-checkpoint-sqlite>=3,<4",
+    "mcp>=1.20,<2",
+    "openai>=2,<4",
+]

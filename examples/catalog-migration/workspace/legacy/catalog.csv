@@ -1,0 +1,5 @@
+sku,name,cents,active
+BK-001,Notebook,450,true
+PN-002,Pen,125,true
+OLD-01,Retired folder,300,false
+TB-003,"Tabs, assorted",250,true

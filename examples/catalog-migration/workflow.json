@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "612e0a54-3b99-439a-a967-6090f835f110",
+  "title": "Catalog migration lab",
+  "revision": 0,
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "start",
+      "title": "Start",
+      "x": 350,
+      "y": 0,
+      "argument": ""
+    },
+    {
+      "id": "contract_source",
+      "kind": "conditional",
+      "title": "Contract route",
+      "x": 350,
+      "y": 104,
+      "argument": "use live mcp"
+    },
+    {
+      "id": "local_contract",
+      "kind": "files",
+      "title": "Local contract",
+      "x": 590,
+      "y": 218,
+      "argument": "contract.md"
+    },
+    {
+      "id": "live_contract",
+      "kind": "mcp",
+      "title": "MCP contract",
+      "x": 110,
+      "y": 218,
+      "argument": "http://127.0.0.1:18765/mcp",
+      "instructions": "catalog_contract\n{}"
+    },
+    {
+      "id": "plan",
+      "kind": "python",
+      "title": "Orchestrator",
+      "x": 350,
+      "y": 330,
+      "argument": "summarize",
+      "python": "import json\nimport re\nimport runpy\nfrom pathlib import Path\n\n# Reuse the sample’s workspace path checks and safe output writer.\nhelpers = runpy.run_path(str(Path.cwd() / \"migration_steps.py\"))\nSOURCE = helpers[\"SOURCE\"]\nDESTINATION = helpers[\"DESTINATION\"]\nPLAN_PREFIX = helpers[\"PLAN_PREFIX\"]\nsource_hashes = helpers[\"source_hashes\"]\n\n\ndef run(state):\n    brief = state[\"question\"].strip()\n    if not {\"catalog\", \"csv\", \"json\"}.issubset(set(re.findall(r\"[a-z]+\", brief.lower()))):\n        raise ValueError(\"Use the sample brief: Migrate the CSV catalog to JSON and preserve its contract.\")\n    contract = next((item for item in state.get(\"context\", []) if \"five-test contract\" in item), \"\")\n    if not contract:\n        raise ValueError(\"Load the catalog contract from the workspace or approve the live MCP tool.\")\n    manifest = {\n        \"brief\": brief,\n        \"source\": SOURCE,\n        \"destination\": DESTINATION,\n        \"contract\": contract.strip(),\n        \"source_hashes\": source_hashes(),\n        \"assignments\": {\n            \"setup\": \"Copy the unchanged tests into the new directory.\",\n            \"records\": \"Convert catalog.csv to catalog.json and implement the JSON loader in records.py.\",\n            \"inventory\": \"Port the inventory module without changing its public behavior.\",\n            \"verify\": \"Run the same five tests against both versions and compare source hashes.\",\n        },\n    }\n    return {\n        \"answer\": f\"Brief: {brief}\\n\\n\" + \"\\n\".join(\n            f\"{role}: {task}\" for role, task in manifest[\"assignments\"].items()\n        ),\n        \"context\": [*state.get(\"context\", []), PLAN_PREFIX + json.dumps(manifest)],\n    }\n",
+      "instructions": "Checks the brief and contract, fingerprints the source, and gives each worker an assignment."
+    },
+    {
+      "id": "setup",
+      "kind": "python",
+      "title": "Prepare destination",
+      "x": 350,
+      "y": 433,
+      "argument": "summarize",
+      "python": "import json\nimport runpy\nfrom pathlib import Path\n\n# Reuse the sample’s workspace path checks and safe output writer.\nhelpers = runpy.run_path(str(Path.cwd() / \"migration_steps.py\"))\nSOURCE = helpers[\"SOURCE\"]\nget_plan = helpers[\"get_plan\"]\nworkspace_path = helpers[\"workspace_path\"]\nwrite_output = helpers[\"write_output\"]\n\n\ndef run(state):\n    assignment = get_plan(state)\n    test_source = workspace_path(f\"{SOURCE}/tests/test_catalog.py\")\n    write_output(\"tests/test_catalog.py\", test_source.read_text(encoding=\"utf-8\"))\n    plan_summary = {key: value for key, value in assignment.items() if key not in {\"brief\", \"source_hashes\"}}\n    write_output(\"migration-plan.json\", json.dumps(plan_summary, indent=2) + \"\\n\")\n    return {\"answer\": assignment[\"assignments\"][\"setup\"] + \" Done.\"}\n",
+      "instructions": "Copies the original test suite into the destination and saves the migration plan."
+    },
+    {
+      "id": "worker_a",
+      "kind": "python",
+      "title": "A · Data loader",
+      "x": 350,
+      "y": 536,
+      "argument": "summarize",
+      "python": "import csv\nimport json\nimport runpy\nfrom pathlib import Path\n\n# Reuse the sample’s workspace path checks and safe output writer.\nhelpers = runpy.run_path(str(Path.cwd() / \"migration_steps.py\"))\nSOURCE = helpers[\"SOURCE\"]\nget_plan = helpers[\"get_plan\"]\nworkspace_path = helpers[\"workspace_path\"]\nwrite_output = helpers[\"write_output\"]\n\n\ndef run(state):\n    assignment = get_plan(state)[\"assignments\"][\"records\"]\n    with workspace_path(f\"{SOURCE}/catalog.csv\").open(newline=\"\", encoding=\"utf-8\") as source:\n        records = [\n            {\n                \"sku\": row[\"sku\"],\n                \"name\": row[\"name\"],\n                \"cents\": int(row[\"cents\"]),\n                \"active\": row[\"active\"] == \"true\",\n            }\n            for row in csv.DictReader(source)\n        ]\n    write_output(\"catalog.json\", json.dumps(records, indent=2, ensure_ascii=False) + \"\\n\")\n    write_output(\"records.py\", '''\"\"\"Load records from the migrated JSON catalog.\"\"\"\n\nimport json\nfrom pathlib import Path\n\n\ndef load_json_catalog():\n    with Path(__file__).with_name(\"catalog.json\").open(encoding=\"utf-8\") as source:\n        return json.load(source)\n\n\ndef load_catalog():\n    return load_json_catalog()\n''')\n    return {\"answer\": f\"{assignment} Converted {len(records)} records.\"}\n",
+      "instructions": "Converts catalog.csv to catalog.json and writes a JSON-backed record loader."
+    },
+    {
+      "id": "worker_b",
+      "kind": "python",
+      "title": "B · Inventory",
+      "x": 350,
+      "y": 639,
+      "argument": "summarize",
+      "python": "import runpy\nfrom pathlib import Path\n\n# Reuse the sample’s workspace path checks and safe output writer.\nhelpers = runpy.run_path(str(Path.cwd() / \"migration_steps.py\"))\nSOURCE = helpers[\"SOURCE\"]\nget_plan = helpers[\"get_plan\"]\nworkspace_path = helpers[\"workspace_path\"]\nwrite_output = helpers[\"write_output\"]\n\n\ndef run(state):\n    assignment = get_plan(state)[\"assignments\"][\"inventory\"]\n    path = workspace_path(f\"{SOURCE}/inventory.py\")\n    source = path.read_text(encoding=\"utf-8\")\n    if \"from records import load_catalog\" not in source:\n        raise ValueError(\"The source inventory module has changed its loader contract.\")\n    write_output(\"inventory.py\", source.replace(\n        \"from records import load_catalog\",\n        \"from records import load_json_catalog as load_catalog\",\n        1,\n    ))\n    return {\"answer\": f\"{assignment} Ported inventory.py to the new loader.\"}\n",
+      "instructions": "Switches inventory.py to the new loader and preserves its public query functions."
+    },
+    {
+      "id": "terminal",
+      "kind": "terminal",
+      "title": "Inspect workspace",
+      "x": 350,
+      "y": 742,
+      "argument": "ls"
+    },
+    {
+      "id": "tester",
+      "kind": "python",
+      "title": "Test reviewer",
+      "x": 350,
+      "y": 845,
+      "argument": "summarize",
+      "python": "import os\nimport re\nimport runpy\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n# Reuse the sample’s workspace path checks and safe output writer.\nhelpers = runpy.run_path(str(Path.cwd() / \"migration_steps.py\"))\nSOURCE = helpers[\"SOURCE\"]\nDESTINATION = helpers[\"DESTINATION\"]\nget_plan = helpers[\"get_plan\"]\nsource_hashes = helpers[\"source_hashes\"]\nworkspace_path = helpers[\"workspace_path\"]\nwrite_output = helpers[\"write_output\"]\n\n\ndef run(state):\n    assignment = get_plan(state)\n    reports = []\n    for folder in (SOURCE, DESTINATION):\n        result = subprocess.run(\n            [sys.executable, \"-B\", \"-m\", \"unittest\", \"discover\", \"-s\", \"tests\", \"-v\"],\n            cwd=workspace_path(folder),\n            env={\"PATH\": os.defpath},\n            capture_output=True,\n            text=True,\n            timeout=5,\n        )\n        output = (result.stdout + result.stderr).strip()\n        if result.returncode or \"Ran 5 tests\" not in output:\n            raise RuntimeError(f\"Contract checks failed in {folder}:\\n{output}\")\n        reports.append(f\"{folder}\\n\" + re.sub(r\"Ran 5 tests in [\\d.]+s\", \"Ran 5 tests\", output))\n    if source_hashes() != assignment[\"source_hashes\"]:\n        raise RuntimeError(\"A legacy source file changed during the migration.\")\n    summary = \"Passed 5 legacy tests and 5 migrated tests. All four legacy files matched their original hashes.\"\n    write_output(\"test-report.txt\", \"\\n\\n\".join(reports + [summary]) + \"\\n\")\n    return {\"answer\": summary + \" Output: migrated_catalog/.\"}\n",
+      "instructions": "Runs the same five tests in both directories and verifies that all legacy file hashes match."
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "title": "End",
+      "x": 350,
+      "y": 948,
+      "argument": ""
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "port": "next",
+      "to": "contract_source"
+    },
+    {
+      "from": "contract_source",
+      "port": "false",
+      "to": "local_contract"
+    },
+    {
+      "from": "contract_source",
+      "port": "true",
+      "to": "live_contract"
+    },
+    {
+      "from": "local_contract",
+      "port": "next",
+      "to": "plan"
+    },
+    {
+      "from": "live_contract",
+      "port": "next",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "port": "next",
+      "to": "setup"
+    },
+    {
+      "from": "setup",
+      "port": "next",
+      "to": "worker_a"
+    },
+    {
+      "from": "worker_a",
+      "port": "next",
+      "to": "worker_b"
+    },
+    {
+      "from": "worker_b",
+      "port": "next",
+      "to": "terminal"
+    },
+    {
+      "from": "terminal",
+      "port": "next",
+      "to": "tester"
+    },
+    {
+      "from": "tester",
+      "port": "next",
+      "to": "end"
+    }
+  ]
+}
