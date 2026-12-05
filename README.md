@@ -31,6 +31,8 @@ For a Finder-launchable app, run `./scripts/build-macos-app.sh` and open `dist/L
 - Configure OpenAI, Ollama, or an OpenAI-compatible chat endpoint. Add custom Python for steps that need application-specific logic.
 - Import the [catalog migration example](examples/catalog-migration/README.md) to see a complete workflow with a plan, two workers, and a test stage.
 
+![Catalog migration run trace showing an approved MCP call and passing tests](docs/screenshots/runs.png)
+
 ## Export, edit, and import
 
 **Python → Export ZIP** builds a standalone Python project. Edit `workflow.json` for the graph and its settings, or `nodes/<node-id>.py` for a custom Python step. Select **Projects → Import workflow** and choose the extracted manifest or an edited ZIP with `workflow.json` at its root.
