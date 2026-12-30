@@ -3,7 +3,15 @@ name: CI
 on:
   push:
     branches: [main]
+    paths: &desktop
+      - '**'
+      - '!.github/workflows/website.yml'
+      - '!site/**'
+      # The desktop app also consumes these guides and debug adapters.
+      - 'site/public/*.md'
+      - 'site/public/builder_debug.*'
   pull_request:
+    paths: *desktop
 
 permissions:
   contents: read

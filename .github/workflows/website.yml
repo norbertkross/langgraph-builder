@@ -1,0 +1,38 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: &website
+      - 'site/**'
+      - '.github/workflows/website.yml'
+  pull_request:
+    paths: *website
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the production website
+        run: docker build --tag builder-site:test site
+      - name: Check pages and search metadata
+        run: |
+          docker run --detach --name website -p 127.0.0.1:8080:8080 builder-site:test
+          base=http://127.0.0.1:8080
+          origin=https://builder.sailnex.com
+          curl -fsS --retry 5 --retry-connrefused "$base/robots.txt" -o robots.txt
+          grep -Fx "Sitemap: $origin/sitemap.xml" robots.txt
+          curl -fsS "$base/sitemap.xml" -o sitemap.xml
+          for path in / /docs/ /build-langgraph-workflows/ /debug-ai-agents/ /ai-agent-monitoring/; do
+            echo "Checking $path"
+            grep -Fq "<loc>$origin$path</loc>" sitemap.xml
+            curl -fsS "$base$path" -o page.html
+            grep -Fq "rel=\"canonical\" href=\"$origin$path\"" page.html
+          done
