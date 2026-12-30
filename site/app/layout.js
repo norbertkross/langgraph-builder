@@ -1,15 +1,17 @@
+import localFont from "next/font/local";
 import { Github, Workflow } from "lucide-react";
 import "./style.css";
 
-export const metadata = {
-  title: "LangGraph Builder — Visual workflows for AI agents",
-  description:
-    "Build, run and debug LangGraph workflows locally with a native macOS editor. Trace steps, approve tools and export to Python.",
-};
+const inter = localFont({
+  src: "./Inter.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-inter",
+});
 
 export default function Layout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <header>
           <nav className="wrap">
@@ -40,6 +42,7 @@ export default function Layout({ children }) {
               <Workflow size={23} />
               LangGraph Builder
             </a>
+            <a href="/#guides">Agent guides</a>
             <a href="/docs/">Documentation</a>
             <a href="https://github.com/norbertkross/langgraph-builder/issues">
               Report an issue

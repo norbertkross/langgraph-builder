@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { CopyButton } from "../controls";
+import { docs, pageMetadata } from "../seo";
 
-export const metadata = { title: "Documentation · LangGraph Builder" };
+export const metadata = pageMetadata(docs);
 const build = `git clone https://github.com/norbertkross/langgraph-builder.git
 cd langgraph-builder
 cargo run --locked`;
@@ -15,14 +16,14 @@ export default function Docs() {
         <strong>Documentation</strong>
         <a href="#build">Build on macOS</a>
         <a href="#run">Run and inspect</a>
-        <a href="#monitor">Monitor an existing app</a>
+        <a href="#monitor">Monitor preview</a>
         <a href="#bring-your-stack">Bring your own stack</a>
-        <a href="#automation">Automations</a>
+        <a href="#automation">Automations preview</a>
         <a href="#debug">Debug a run</a>
         <a href="#export">Python export</a>
       </aside>
       <div>
-        <h1>Getting started</h1>
+        <h1>Set up LangGraph Builder</h1>
         <section id="build">
           <h2>Build on macOS</h2>
           <p>
@@ -56,7 +57,11 @@ export default function Docs() {
             <li>
               Open <strong>Runs</strong>. Select a step to see its output. Try
               the default run brief on a fresh project to exercise approval and
-              resume.
+              resume. See how to{" "}
+              <a href="/build-langgraph-workflows/">
+                add a new branch on the canvas
+              </a>
+              .
             </li>
           </ol>
           <p>
@@ -67,6 +72,12 @@ export default function Docs() {
         </section>
         <section id="monitor">
           <h2>Monitor an existing app</h2>
+          <p className="preview">
+            <strong>Development preview.</strong> These steps require a build
+            with Monitor. In the public GitHub build, you can{" "}
+            <a href="/ai-agent-monitoring/">inspect traces in Runs</a> or{" "}
+            <a href="#bring-your-stack">import a workflow adapter</a>.
+          </p>
           <p>
             Open <strong>Projects → Monitor → Copy connection</strong>. Paste
             the session settings into your terminal and launch your instrumented
@@ -111,8 +122,7 @@ node builder_debug.mjs`}</pre>
           <h2>Bring your own stack</h2>
           <p>
             Paste these instructions and your project goal into a coding agent
-            with access to your repository. You can also choose{" "}
-            <strong>Copy AI instructions</strong> on the Projects screen.
+            with access to your repository.
           </p>
           <div className="actions">
             <CopyButton value={markdown} />
@@ -141,6 +151,10 @@ node builder_debug.mjs`}</pre>
         </section>
         <section id="automation">
           <h2>Automations</h2>
+          <p className="preview">
+            <strong>Development preview.</strong> Scheduling requires a build
+            with Automations. Use Run locally in the public GitHub build.
+          </p>
           <p>
             Open the clock in a project or select{" "}
             <strong>Runs → Automations</strong>. Set a five-field UTC cron
@@ -165,6 +179,8 @@ node builder_debug.mjs`}</pre>
             Follow the executed route, inspect the last successful output, then
             open the failing step. Check its workspace, arguments, and service
             availability. Fix the node in Builder and rerun with the same brief.
+            Follow the <a href="/debug-ai-agents/">MCP debugging walkthrough</a>{" "}
+            to test a skipped tool call.
           </p>
           <p>
             Review approval prompts before continuing. Custom Python runs as

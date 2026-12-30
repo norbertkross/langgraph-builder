@@ -1,9 +1,3 @@
-@font-face {
-  font-family: Inter;
-  src: url(/Inter.ttf) format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-}
 :root {
   --ink: #112b24;
   --green: #087750;
@@ -18,7 +12,7 @@ body {
   margin: 0;
   color: var(--ink);
   font:
-    1rem/1.6 Inter,
+    1rem/1.6 var(--font-inter),
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -726,4 +720,84 @@ details pre {
   footer .brand {
     width: 100%;
   }
+}
+
+.guide-list {
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.guide-list .facts {
+  margin-bottom: 0;
+}
+.guide-list h3 {
+  line-height: 1.35;
+}
+.guide-list span,
+.guide a {
+  color: var(--green);
+}
+.guide-list p {
+  color: var(--muted);
+}
+.guide {
+  max-width: 760px;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+  overflow-wrap: anywhere;
+}
+.crumb,
+.guide figcaption {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.guide h1 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  margin: 24px 0;
+  text-wrap: balance;
+}
+.guide h2 {
+  font-size: clamp(1.55rem, 3vw, 1.95rem);
+  margin: 2.75rem 0 1rem;
+  line-height: 1.18;
+}
+.guide p,
+.guide li {
+  line-height: 1.8;
+  color: #30493f;
+  margin-block: 1em;
+}
+.guide article > p:first-of-type {
+  font-size: 1.16rem;
+  line-height: 1.65;
+}
+.guide ul,
+.guide ol {
+  padding-left: 1.4em;
+}
+.guide figure {
+  margin: 2rem 0;
+}
+.guide img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.guide a:hover,
+.guide article a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.preview {
+  background: var(--mint);
+  padding: 16px 20px;
+  border-radius: 10px;
+}
+.related {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.related a {
+  display: block;
+  width: fit-content;
+  margin-block: 0.75em;
 }

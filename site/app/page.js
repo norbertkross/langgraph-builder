@@ -1,18 +1,22 @@
-import { BookOpen, Clock3, Cpu, Database, Terminal } from "lucide-react";
+import { BookOpen, ShieldCheck, Cpu, Database, Terminal } from "lucide-react";
 import { Gallery, Trace } from "./controls";
+import { brand, guides, home, JsonLd, origin, pageMetadata } from "./seo";
+
+export const metadata = pageMetadata(home);
 
 export default function Home() {
   return (
     <main>
+      <JsonLd data={{ "@type": "WebSite", name: brand, url: origin + "/" }} />
       <section className="hero">
         <div className="wrap split">
           <div className="intro">
             <h1>
-              Build, run, and inspect <em>AI workflows.</em>
+              Drag-and-drop <em>AI agent builder</em>
             </h1>
             <p>
-              Connect LangGraph agents on a canvas. Run them on your Mac and
-              trace each decision, tool call, and approval.
+              Connect agents and tools on a LangGraph canvas. Run workflows on
+              your Mac, debug each step, and export the graph to Python.
             </p>
             <div className="actions">
               <a className="button primary" href="/docs/#build">
@@ -56,11 +60,11 @@ export default function Home() {
               </p>
             </article>
             <article>
-              <Clock3 />
-              <h3>Scheduled checks</h3>
+              <ShieldCheck />
+              <h3>Tool approvals</h3>
               <p>
-                Run a workflow on a cron schedule while Builder is open. Review
-                requests for approval in the same trace.
+                Review requests to call an MCP tool, run a terminal command or
+                execute custom Python before you let the workflow continue.
               </p>
             </article>
           </div>
@@ -71,15 +75,30 @@ export default function Home() {
           </p>
         </div>
       </section>
+      <section className="wrap guide-list" id="guides">
+        <h2>Build, debug, and monitor AI agents</h2>
+        <div className="facts">
+          {guides.map(({ title, path, description }) => (
+            <article key={path}>
+              <h3>
+                <a href={path}>
+                  {title} <span aria-hidden="true">→</span>
+                </a>
+              </h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
       <section className="wrap handoff">
         <div>
           <h2>Bring your own stack</h2>
           <p>
-            Send OpenTelemetry traces from an existing project. Add checkpoints
-            to pause, edit state, and replay a run from a specific step.
+            Connect your existing project through a workflow adapter. Inspect
+            each step in Runs, from the first input to the final test result.
           </p>
         </div>
-        <a className="button primary" href="/docs/#monitor">
+        <a className="button primary" href="/docs/#bring-your-stack">
           Connect a project
         </a>
       </section>
