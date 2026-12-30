@@ -24,10 +24,17 @@ jobs:
         run: docker build --tag builder-site:test site
       - name: Check pages and search metadata
         run: |
-          docker run --detach --name website -p 127.0.0.1:8080:8080 builder-site:test
+          docker run --detach --name website --health-interval=1s -p 127.0.0.1:8080:8080 builder-site:test
+          trap 'docker logs website' ERR
+          for attempt in {1..30}; do
+            health=$(docker inspect --format '{{.State.Health.Status}}' website)
+            if [[ "$health" != starting ]]; then break; fi
+            sleep 1
+          done
+          test "$health" = healthy
           base=http://127.0.0.1:8080
           origin=https://builder.sailnex.com
-          curl -fsS --retry 5 --retry-connrefused "$base/robots.txt" -o robots.txt
+          curl -fsS "$base/robots.txt" -o robots.txt
           grep -Fx "Sitemap: $origin/sitemap.xml" robots.txt
           curl -fsS "$base/sitemap.xml" -o sitemap.xml
           for path in / /docs/ /build-langgraph-workflows/ /debug-ai-agents/ /ai-agent-monitoring/; do
